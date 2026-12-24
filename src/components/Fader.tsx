@@ -34,7 +34,13 @@ export function Fader({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disabled) return;
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    try {
+      (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      /* some pointer types/edge cases can't be captured - the drag still
+         works via pointermove below, just without capture's "keeps
+         tracking even off-element" guarantee */
+    }
     onChange(valueFromPointer(e.clientY));
   };
 
@@ -58,7 +64,7 @@ export function Fader({
         onDoubleClick={handleDoubleClick}
       >
         <div className="fader__fill" style={{ height: `${percent}%` }} />
-        <div className="fader__thumb" style={{ bottom: `calc(${percent}% - 8px)` }} />
+        <div className="fader__thumb" style={{ bottom: `calc(${percent}% - 6.5px)` }} />
       </div>
       <div className="fader__label">VOL</div>
       <button
