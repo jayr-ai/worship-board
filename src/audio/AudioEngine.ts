@@ -516,6 +516,19 @@ class AudioEngine {
     this.ambientPlayer?.toggleLoop();
   }
 
+  /** Current playhead position for the Ambient Playlist's seek bar. Null
+   * while nothing is loaded, or before the browser has read the file's
+   * duration yet. */
+  getAmbientProgress(): { currentSec: number; durationSec: number } | null {
+    const audio = this.ambientPlayer?.activeAudio;
+    if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return null;
+    return { currentSec: audio.currentTime, durationSec: audio.duration };
+  }
+
+  seekAmbientSong(sec: number): void {
+    this.ambientPlayer?.seek(sec);
+  }
+
   toggleAmbientSongShuffle(): void {
     const next = !usePlaybackStore.getState().ambientSongShuffle;
     usePlaybackStore.getState().setAmbientSongShuffle(next);

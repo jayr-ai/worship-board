@@ -98,6 +98,17 @@ export class BackgroundEngine {
     return this.currentPadId;
   }
 
+  /** The active deck's <audio> element while a pad is loaded - lets a caller
+   * read currentTime/duration for a seek bar, or seek() below to scrub it. */
+  get activeAudio(): HTMLAudioElement | null {
+    return this.currentPadId ? this.decks[this.activeDeckIndex].audio : null;
+  }
+
+  seek(sec: number): void {
+    const audio = this.activeAudio;
+    if (audio) audio.currentTime = sec;
+  }
+
   /** 0..1 level for a given pad, normalized against its own target gain, so
    * the glow loop sees both decks during a crossfade handoff. */
   getPadLevel(padId: string): number {

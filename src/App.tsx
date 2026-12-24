@@ -329,6 +329,8 @@ function App() {
           faderDisabled={locked && lockFadersToo}
           locked={locked}
           formatDuration={formatDuration}
+          getProgress={() => audioEngine.getAmbientProgress()}
+          onSeek={(sec) => audioEngine.seekAmbientSong(sec)}
           onSelectFolder={(id) => void setAmbientSongFolder(id)}
           onCreateFolder={(name) => {
             void (async () => {

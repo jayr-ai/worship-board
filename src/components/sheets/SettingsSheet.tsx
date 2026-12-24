@@ -49,7 +49,7 @@ export function SettingsSheet({
             <div>
               <div className="settings__row-title">Auto-Duck Ambient Too</div>
               <div className="settings__row-sub">
-                By default Auto-Duck only lowers Background. Also duck Ambient Pads.
+                By default Auto-Duck only lowers Background. Also duck the Ambient Playlist.
               </div>
             </div>
             <button
