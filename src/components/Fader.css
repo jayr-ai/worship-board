@@ -66,14 +66,26 @@
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
-  width: 34px;
-  height: 13px;
-  border-radius: 3px;
-  /* Neutral brushed-metal handle (not accent-tinted) with a center groove
-     highlight, so it reads as a physical slider cap sitting on the dots. */
-  background: linear-gradient(to bottom, #e6e6e6 0%, #aaa 42%, #7c7c7c 50%, #aaa 58%, #585858 100%);
-  border: 1px solid rgba(0, 0, 0, 0.6);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  width: 28px;
+  height: 52px;
+  border-radius: 9px;
+  /* A tall, grippable capsule (not a thin bar) - neutral off-white, not
+     accent-tinted, with a single horizontal groove line near the top like
+     a physical slider cap. */
+  background: linear-gradient(to bottom, #fafafa 0%, #d8d8d8 100%);
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.fader__thumb::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(0, 0, 0, 0.3);
 }
 
 .fader__label {
