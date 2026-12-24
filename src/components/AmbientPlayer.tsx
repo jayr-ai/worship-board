@@ -167,7 +167,7 @@ export function AmbientPlayer({
       <header className="ambientplayer__header">
         <span className="ambientplayer__badge">4</span>
         <div className="ambientplayer__heading">
-          <h2 className="ambientplayer__title">Ambient Playlist</h2>
+          <h2 className="ambientplayer__title">Music Player</h2>
           <p className="ambientplayer__subtitle">Sustained background audio</p>
         </div>
       </header>
