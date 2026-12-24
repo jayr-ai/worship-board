@@ -3,6 +3,9 @@ import './Fader.css';
 
 export type FaderAccent = 'gold' | 'coral' | 'sky' | 'mint';
 
+/** Must match .fader__thumb's height in Fader.css. */
+const THUMB_HEIGHT_PX = 52;
+
 interface FaderProps {
   accent: FaderAccent;
   value: number; // 0..1
@@ -64,7 +67,10 @@ export function Fader({
         onDoubleClick={handleDoubleClick}
       >
         <div className="fader__fill" style={{ height: `${percent}%` }} />
-        <div className="fader__thumb" style={{ bottom: `calc(${percent}% - 26px)` }} />
+        <div
+          className="fader__thumb"
+          style={{ bottom: `calc(${percent}% - ${(percent * THUMB_HEIGHT_PX) / 100}px)` }}
+        />
       </div>
       <div className="fader__label">VOL</div>
       <button
