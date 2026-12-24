@@ -24,6 +24,21 @@ function arrayKeyForPadId(padId: string): ArrayKey | null {
 
 const emptyLike = (pad: PadAssignment): PadAssignment => ({ id: pad.id, libraryId: null });
 
+/** Trades two pads' full content (song/sound, label, trim, mode, color...)
+ * while each slot keeps its own id - a swap, not a shift, so moving one
+ * pad never ripples the rest of the array out of place. Returns the same
+ * array reference if either id isn't found (nothing to swap). */
+export function swapPadContents(pads: PadAssignment[], idA: string, idB: string): PadAssignment[] {
+  if (idA === idB) return pads;
+  const idxA = pads.findIndex((p) => p.id === idA);
+  const idxB = pads.findIndex((p) => p.id === idB);
+  if (idxA === -1 || idxB === -1) return pads;
+  const next = [...pads];
+  next[idxA] = { ...pads[idxB], id: pads[idxA].id };
+  next[idxB] = { ...pads[idxA], id: pads[idxB].id };
+  return next;
+}
+
 /** Backfills sets saved by an older version of the app: pre-custom-Ambient
  * sets won't have `ambientPads` yet, and pre-15-pad sets will have only 10
  * pads in each Clips/SFX/Background bank. Covers both the IndexedDB
@@ -69,6 +84,7 @@ interface SetState {
 
   updatePad: (padId: string, patch: Partial<PadAssignment>) => Promise<void>;
   clearPad: (padId: string) => Promise<void>;
+  swapPads: (padIdA: string, padIdB: string) => Promise<void>;
   setLevel: (section: keyof SetData['levels'], value: number) => Promise<void>;
   toggleMute: (section: keyof SetData['muted']) => Promise<void>;
   setAmbientSongFolder: (folderId: string | null) => Promise<void>;
@@ -192,6 +208,24 @@ export const useSetStore = create<SetState>((set, get) => ({
       ...current,
       [key]: current[key].map((p) => (p.id === padId ? emptyLike(p) : p)),
     };
+    await persist(updated);
+    set({ current: updated });
+  },
+
+  /** Drag-and-drop reordering (edit mode): trades two pads' full content
+   * (song/sound, label, trim, mode, color...) while each slot keeps its
+   * own id - swapping, not shifting everything between them, so moving
+   * one pad never ripples the rest of the grid out of place. Only pads in
+   * the same bank/array can swap; dragging across banks or sections is a
+   * no-op. */
+  swapPads: async (padIdA, padIdB) => {
+    const keyA = arrayKeyForPadId(padIdA);
+    const keyB = arrayKeyForPadId(padIdB);
+    if (!keyA || !keyB || keyA !== keyB) return;
+    const current = get().current;
+    const next = swapPadContents(current[keyA], padIdA, padIdB);
+    if (next === current[keyA]) return;
+    const updated = { ...current, [keyA]: next };
     await persist(updated);
     set({ current: updated });
   },

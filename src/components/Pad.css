@@ -8,6 +8,28 @@
   border-radius: 20px;
   border: none;
   font-family: 'Barlow', sans-serif;
+  /* Edit-mode drag-to-reorder (Section.tsx) tracks the pointer across the
+     whole grid once a drag starts; without this, touch browsers try to
+     scroll/select instead of letting pointermove fire smoothly. */
+  touch-action: none;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* The dragged pad itself fades out in place - the floating ghost (see
+   Section.tsx's .section__drag-ghost) is what visibly follows the
+   pointer, so this isn't two copies fighting for attention. */
+.pad--dragging {
+  opacity: 0.25;
+  transform: scale(0.94);
+}
+
+/* The pad currently under the pointer mid-drag - a bright ring makes
+   "drop here to swap" unambiguous regardless of the pad's own color. */
+.pad--drop-target {
+  box-shadow:
+    0 0 0 3px var(--text-primary),
+    0 4px 14px rgba(0, 0, 0, 0.5);
+  transform: scale(1.04);
 }
 
 .pad--gold {
@@ -110,9 +132,25 @@
   z-index: 1;
   font-size: 14px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
   text-align: left;
   color: var(--pad-text, #0b1530);
+  /* Long filename-style labels ("OhComeAllYeFaithful") have nowhere to
+     wrap without a hint - see withWordBreaks - and are clamped to 2 lines
+     with an ellipsis rather than overflowing past the pad's edge into
+     whatever's next to it (the original overlap bug). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  /* Only break at an actual opportunity (a space, or the <wbr/> hints
+     withWordBreaks inserts at camelCase boundaries) - "anywhere" was
+     letting the browser cut mid-syllable instead of at a word boundary.
+     The rare single unbroken run that's still too long just gets clipped
+     by overflow:hidden above rather than forced apart letter-by-letter. */
+  overflow-wrap: normal;
+  word-break: normal;
+  max-width: 100%;
 }
 
 .pad__footer {
@@ -122,6 +160,7 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
+  flex-shrink: 0;
 }
 
 .pad__chip {

@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { withWordBreaks } from '../utils/textBreaks';
 import './Pad.css';
 
 export type PadAccent = 'gold' | 'coral' | 'sky' | 'mint' | 'violet' | 'rose';
@@ -14,8 +15,17 @@ interface PadProps {
   active?: boolean;
   showProgress?: boolean;
   editing?: boolean;
-  onPointerDown?: () => void;
-  onPointerUp?: () => void;
+  /** Edit-mode drag-to-reorder (see Section.tsx): this pad is the one
+   * currently being dragged, or the one under the pointer as a drop
+   * target. Purely presentational - Section.tsx owns the gesture logic. */
+  dragging?: boolean;
+  dropTarget?: boolean;
+  padId?: string;
+  onPointerDown?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerMove?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerUp?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerCancel?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerLeave?: (e: React.PointerEvent<HTMLButtonElement>) => void;
 }
 
 export const Pad = forwardRef<HTMLButtonElement, PadProps>(function Pad(
@@ -28,8 +38,14 @@ export const Pad = forwardRef<HTMLButtonElement, PadProps>(function Pad(
     active = false,
     showProgress = false,
     editing = false,
+    dragging = false,
+    dropTarget = false,
+    padId,
     onPointerDown,
+    onPointerMove,
     onPointerUp,
+    onPointerCancel,
+    onPointerLeave,
   },
   ref,
 ) {
@@ -39,15 +55,18 @@ export const Pad = forwardRef<HTMLButtonElement, PadProps>(function Pad(
     <button
       ref={ref}
       type="button"
+      data-pad-id={padId}
       className={`pad pad--${accent} ${isEmpty ? 'pad--empty' : 'pad--assigned'} ${
         active ? 'pad--active' : ''
-      }`}
+      } ${dragging ? 'pad--dragging' : ''} ${dropTarget ? 'pad--drop-target' : ''}`}
       style={{ width: size, height: size }}
       onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerLeave={onPointerUp}
+      onPointerCancel={onPointerCancel}
+      onPointerLeave={onPointerLeave}
     >
-      {editing && <span className="pad__edit-badge">✎</span>}
+      {editing && !dragging && <span className="pad__edit-badge">✎</span>}
       {isEmpty ? (
         <span className="pad__empty-content">
           <span className="pad__plus">+</span>
@@ -55,7 +74,7 @@ export const Pad = forwardRef<HTMLButtonElement, PadProps>(function Pad(
         </span>
       ) : (
         <>
-          <span className="pad__title">{label}</span>
+          <span className="pad__title">{withWordBreaks(label!)}</span>
           <span className="pad__footer">
             {tag && <span className="pad__chip">{tag}</span>}
             {duration && <span className="pad__duration">{duration}</span>}

@@ -16,8 +16,13 @@ interface GlowPadProps {
   active?: boolean;
   showProgress?: boolean;
   editing?: boolean;
-  onPointerDown?: () => void;
-  onPointerUp?: () => void;
+  dragging?: boolean;
+  dropTarget?: boolean;
+  onPointerDown?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerMove?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerUp?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerCancel?: (e: React.PointerEvent<HTMLButtonElement>) => void;
+  onPointerLeave?: (e: React.PointerEvent<HTMLButtonElement>) => void;
 }
 
 /** Wraps Pad with glow-engine registration: a ref to the real DOM node so
@@ -31,5 +36,5 @@ export function GlowPad({ glowId, glowSection, glowMode, ...padProps }: GlowPadP
     return glowEngine.register(glowId, ref.current, glowSection, glowMode);
   }, [glowId, glowSection, glowMode]);
 
-  return <Pad ref={ref} {...padProps} />;
+  return <Pad ref={ref} padId={glowId} {...padProps} />;
 }

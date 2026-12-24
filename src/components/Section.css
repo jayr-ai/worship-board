@@ -1,4 +1,5 @@
 .section {
+  position: relative;
   flex-shrink: 0;
   height: 100%;
   background: var(--panel-bg);
@@ -11,6 +12,18 @@
   transition: opacity 0.2s;
   /* Static glow (no animation) echoing the lit hexagon-grid reference. */
   box-shadow: 0 0 28px -14px rgba(var(--accent-primary-rgb), 0.5);
+}
+
+/* Edit-mode drag-to-reorder ghost (Section.tsx): follows the pointer,
+   positioned in the section's own local coordinate space (see
+   handlePadPointerMove) since the whole board is CSS-scaled to fit the
+   screen and plain clientX/Y would drift from the real cursor position. */
+.section__drag-ghost {
+  position: absolute;
+  z-index: 50;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.08);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.55));
 }
 
 .section--muted {

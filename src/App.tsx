@@ -62,6 +62,7 @@ function App() {
     setsIndex,
     updatePad,
     clearPad,
+    swapPads,
     setLevel,
     toggleMute,
     setAmbientSongFolder,
@@ -195,6 +196,7 @@ function App() {
           editLocked={locked}
           onToggleEdit={() => setEditingSection(editingSection === 'clips' ? null : 'clips')}
           onPadEdit={(id) => setEditingPadId(id)}
+          onSwapPads={(a, b) => void swapPads(a, b)}
           formatDuration={formatDuration}
           onPadPointerDown={(id) => {
             const pad = clipsPads.find((p) => p.id === id);
@@ -249,6 +251,7 @@ function App() {
           editLocked={locked}
           onToggleEdit={() => setEditingSection(editingSection === 'sfx' ? null : 'sfx')}
           onPadEdit={(id) => setEditingPadId(id)}
+          onSwapPads={(a, b) => void swapPads(a, b)}
           formatDuration={formatDuration}
           onPadPointerDown={(id) => {
             const pad = sfxPads.find((p) => p.id === id);
@@ -290,6 +293,7 @@ function App() {
           editLocked={locked}
           onToggleEdit={() => setEditingSection(editingSection === 'bg' ? null : 'bg')}
           onPadEdit={(id) => setEditingPadId(id)}
+          onSwapPads={(a, b) => void swapPads(a, b)}
           formatDuration={formatDuration}
           onPadPointerDown={(id) => {
             const pad = bgPads.find((p) => p.id === id);
