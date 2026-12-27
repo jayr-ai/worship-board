@@ -114,7 +114,10 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  color: var(--text-muted);
+  /* text-secondary, not text-muted - an empty pad's dashed border already
+     reads as "not assigned yet"; the label just needs to stay legible
+     under bright stage lighting. */
+  color: var(--text-secondary);
 }
 
 .pad__plus {

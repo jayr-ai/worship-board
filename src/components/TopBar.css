@@ -94,10 +94,27 @@
   letter-spacing: 0.05em;
 }
 
+/* Outlined, not filled - FADE ALL/STOP ALL are one-shot actions, not
+   toggles, so neither should read as "currently on" the way the filled
+   gold --toggle--active state does. Reuses the sheet's own danger-button
+   treatment (transparent + coral) instead of inventing a new language. */
 .topbar__btn--stop {
-  background: var(--text-primary);
-  color: #0b1530;
-  border-color: var(--text-primary);
+  background: transparent;
+  color: var(--coral-a);
+  border-color: var(--coral-a);
+}
+
+/* Visual gap between the three toggles (AUTO-DUCK/LOCK/PULSE) and the two
+   one-shot actions (FADE ALL/STOP ALL) that follow them, so the switch in
+   button "kind" partway through the row reads as a group boundary rather
+   than five identical controls. */
+.topbar__action-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 8px;
+  padding-left: 16px;
+  border-left: 1px solid var(--panel-border);
 }
 
 .topbar__master {

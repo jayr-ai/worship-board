@@ -51,6 +51,7 @@ export function TopBar({
           onClick={onOpenSettings}
           disabled={locked}
           aria-label="Settings"
+          title="Settings"
         >
           ⚙
         </button>
@@ -80,12 +81,14 @@ export function TopBar({
         >
           PULSE
         </button>
-        <button type="button" className="topbar__btn" onClick={onFadeAll}>
-          FADE ALL
-        </button>
-        <button type="button" className="topbar__btn topbar__btn--stop" onClick={onStopAll}>
-          STOP ALL
-        </button>
+        <div className="topbar__action-group">
+          <button type="button" className="topbar__btn" onClick={onFadeAll}>
+            FADE ALL
+          </button>
+          <button type="button" className="topbar__btn topbar__btn--stop" onClick={onStopAll}>
+            STOP ALL
+          </button>
+        </div>
 
         <div className={`topbar__master ${masterDisabled ? 'topbar__master--disabled' : ''}`}>
           <span className="topbar__master-label">MASTER</span>

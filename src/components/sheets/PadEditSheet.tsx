@@ -14,6 +14,13 @@ interface PadEditSheetProps {
   sectionLabel: string;
   showModeSelector: boolean;
   showColorPicker?: boolean;
+  /** Trigger Mode offered for a pad that hasn't had one set yet (section's
+   * MODE default, cycled from its footer chip). */
+  defaultMode?: TriggerMode;
+  /** Color swatch highlighted for a pad with no color of its own yet -
+   * matches what the pad actually renders with on the board (its
+   * section's accent), so the picker isn't left with nothing selected. */
+  defaultAccent?: PadAccent;
   library: LibraryItem[];
   onClose: () => void;
   onChooseLibraryItem: (item: LibraryItem) => void;
@@ -38,6 +45,8 @@ export function PadEditSheet({
   sectionLabel,
   showModeSelector,
   showColorPicker = true,
+  defaultMode = 'oneshot',
+  defaultAccent,
   library,
   onClose,
   onChooseLibraryItem,
@@ -154,7 +163,7 @@ export function PadEditSheet({
                     key={color}
                     type="button"
                     className={`pad-edit__swatch pad-edit__swatch--${color} ${
-                      (pad.gradient ?? '') === color ? 'pad-edit__swatch--selected' : ''
+                      (pad.gradient ?? defaultAccent) === color ? 'pad-edit__swatch--selected' : ''
                     }`}
                     onClick={() => onGradientChange(color)}
                     aria-label={color}
@@ -169,7 +178,7 @@ export function PadEditSheet({
               <span className="sheet-field-label">Trigger Mode</span>
               <SegmentedControl
                 options={MODE_OPTIONS}
-                value={pad.mode ?? 'oneshot'}
+                value={pad.mode ?? defaultMode}
                 onChange={onModeChange}
               />
             </div>

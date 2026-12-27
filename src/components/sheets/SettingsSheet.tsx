@@ -47,7 +47,7 @@ export function SettingsSheet({
         <div className="sheet-body">
           <div className="settings__row">
             <div>
-              <div className="settings__row-title">Auto-Duck Ambient Too</div>
+              <div className="settings__row-title">Auto-Duck Music Player Too</div>
               <div className="settings__row-sub">
                 By default Auto-Duck only lowers Background. Also duck the Music Player.
               </div>
@@ -80,6 +80,12 @@ export function SettingsSheet({
           <p className="settings__note">
             Auto-Duck amount (−6 dB), attack (40 ms) and release (700 ms) use the
             spec's defaults and aren't tunable yet.
+          </p>
+
+          <p className="settings__note">
+            PULSE (top bar) adds a rhythmic breathing motion to a playing
+            pad's glow, instead of a steady glow that just tracks its audio
+            level.
           </p>
 
           <div className="settings__storage">

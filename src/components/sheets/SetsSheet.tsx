@@ -105,6 +105,7 @@ export function SetsSheet({
                   className="sets__icon-btn"
                   onClick={() => startRename(s.id, s.name)}
                   aria-label="Rename"
+                  title="Rename"
                 >
                   ✎
                 </button>
@@ -113,6 +114,7 @@ export function SetsSheet({
                   className="sets__icon-btn"
                   onClick={() => onDuplicate(s.id, `${s.name} copy`)}
                   aria-label="Duplicate"
+                  title="Duplicate"
                 >
                   ⧉
                 </button>
@@ -121,15 +123,21 @@ export function SetsSheet({
                   className="sets__icon-btn"
                   onClick={() => onExportSet(s.id)}
                   aria-label="Export"
+                  title="Export"
                 >
                   ⇧
                 </button>
                 <button
                   type="button"
                   className="sets__icon-btn sets__icon-btn--danger"
-                  onClick={() => onRemove(s.id)}
+                  onClick={() => {
+                    if (window.confirm(`Delete "${s.name}"? This permanently removes all of its pad assignments.`)) {
+                      onRemove(s.id);
+                    }
+                  }}
                   disabled={setsIndex.length <= 1}
                   aria-label="Delete"
+                  title="Delete"
                 >
                   🗑
                 </button>

@@ -27,9 +27,15 @@
   inset: 0;
   background: var(--stage-bg);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 16px;
   z-index: 100;
+}
+
+.rotate-overlay__icon {
+  color: var(--accent-primary);
 }
 
 .rotate-overlay p {
@@ -37,4 +43,5 @@
   font-size: 28px;
   letter-spacing: 0.05em;
   color: var(--accent-primary);
+  margin: 0;
 }

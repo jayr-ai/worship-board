@@ -82,6 +82,8 @@ export function createDefaultSetData(id: string, name: string): SetData {
     ambientSongFolderId: null,
     exclusiveClips: true,
     defaultClipFadeOutSec: 3,
+    defaultSfxMode: 'oneshot',
+    bgCrossfadeSec: 4,
     createdAt: now,
     updatedAt: now,
   };

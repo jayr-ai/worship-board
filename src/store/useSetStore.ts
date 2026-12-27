@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { PadAssignment } from '../types';
+import type { PadAssignment, TriggerMode } from '../types';
 import type { SetData } from '../storage/db';
 import { deleteSet, getAllSets, getAppSetting, putAppSetting, putSet } from '../storage/db';
 import {
@@ -55,6 +55,8 @@ function normalizeSet(data: SetData): SetData {
   const sfxBankB = padBankTo(data.sfxBankB, 'sfx-b');
   const bgPads = padBankTo(data.bgPads, 'bg');
   const ambientSongFolderId = data.ambientSongFolderId ?? null;
+  const defaultSfxMode = data.defaultSfxMode ?? 'oneshot';
+  const bgCrossfadeSec = data.bgCrossfadeSec ?? 4;
 
   if (
     ambientPads === data.ambientPads &&
@@ -63,11 +65,24 @@ function normalizeSet(data: SetData): SetData {
     sfxBankA === data.sfxBankA &&
     sfxBankB === data.sfxBankB &&
     bgPads === data.bgPads &&
-    ambientSongFolderId === data.ambientSongFolderId
+    ambientSongFolderId === data.ambientSongFolderId &&
+    defaultSfxMode === data.defaultSfxMode &&
+    bgCrossfadeSec === data.bgCrossfadeSec
   ) {
     return data;
   }
-  return { ...data, ambientPads, clipsBankA, clipsBankB, sfxBankA, sfxBankB, bgPads, ambientSongFolderId };
+  return {
+    ...data,
+    ambientPads,
+    clipsBankA,
+    clipsBankB,
+    sfxBankA,
+    sfxBankB,
+    bgPads,
+    ambientSongFolderId,
+    defaultSfxMode,
+    bgCrossfadeSec,
+  };
 }
 
 interface SetState {
@@ -90,6 +105,8 @@ interface SetState {
   setAmbientSongFolder: (folderId: string | null) => Promise<void>;
   toggleExclusiveClips: () => Promise<void>;
   cycleDefaultClipFadeOut: () => Promise<void>;
+  cycleDefaultSfxMode: () => Promise<void>;
+  cycleBgCrossfadeSec: () => Promise<void>;
 
   exportCurrent: () => Promise<void>;
   exportSet: (id: string) => Promise<void>;
@@ -98,6 +115,8 @@ interface SetState {
 }
 
 const FADE_OUT_PRESETS = [2, 3, 4, 5];
+const SFX_MODE_PRESETS: TriggerMode[] = ['oneshot', 'hold', 'loop', 'toggle'];
+const BG_CROSSFADE_PRESETS = [2, 3, 4, 6, 8];
 
 async function persist(set: SetData): Promise<void> {
   await putSet({ ...set, updatedAt: Date.now() });
@@ -260,6 +279,24 @@ export const useSetStore = create<SetState>((set, get) => ({
     const idx = FADE_OUT_PRESETS.indexOf(current.defaultClipFadeOutSec);
     const next = FADE_OUT_PRESETS[(idx + 1) % FADE_OUT_PRESETS.length];
     const updated = { ...current, defaultClipFadeOutSec: next };
+    await persist(updated);
+    set({ current: updated });
+  },
+
+  cycleDefaultSfxMode: async () => {
+    const current = get().current;
+    const idx = SFX_MODE_PRESETS.indexOf(current.defaultSfxMode);
+    const next = SFX_MODE_PRESETS[(idx + 1) % SFX_MODE_PRESETS.length];
+    const updated = { ...current, defaultSfxMode: next };
+    await persist(updated);
+    set({ current: updated });
+  },
+
+  cycleBgCrossfadeSec: async () => {
+    const current = get().current;
+    const idx = BG_CROSSFADE_PRESETS.indexOf(current.bgCrossfadeSec);
+    const next = BG_CROSSFADE_PRESETS[(idx + 1) % BG_CROSSFADE_PRESETS.length];
+    const updated = { ...current, bgCrossfadeSec: next };
     await persist(updated);
     set({ current: updated });
   },

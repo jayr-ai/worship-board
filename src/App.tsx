@@ -34,6 +34,13 @@ const MODE_TAG: Record<string, string> = {
   toggle: 'TOGGLE',
 };
 
+const SFX_MODE_LABEL: Record<string, string> = {
+  oneshot: 'One-shot',
+  hold: 'Hold',
+  loop: 'Loop',
+  toggle: 'Toggle',
+};
+
 function editingKindForPadId(padId: string): 'clips' | 'sfx' | 'bg' | null {
   if (padId.startsWith('clips-')) return 'clips';
   if (padId.startsWith('sfx-')) return 'sfx';
@@ -68,6 +75,8 @@ function App() {
     setAmbientSongFolder,
     toggleExclusiveClips,
     cycleDefaultClipFadeOut,
+    cycleDefaultSfxMode,
+    cycleBgCrossfadeSec,
   } = useSetStore();
   const {
     clipsBankA,
@@ -79,6 +88,8 @@ function App() {
     muted,
     exclusiveClips,
     defaultClipFadeOutSec,
+    defaultSfxMode,
+    bgCrossfadeSec,
   } = current;
 
   const library = useLibraryStore();
@@ -270,7 +281,12 @@ function App() {
                 value={banks.sfx}
                 onChange={(v) => setBank('sfx', v)}
               />
-              <Chip label="MODE" value="One-shot" />
+              <Chip
+                label="MODE"
+                value={SFX_MODE_LABEL[defaultSfxMode] ?? 'One-shot'}
+                onClick={cycleDefaultSfxMode}
+                disabled={locked}
+              />
             </>
           }
         />
@@ -297,7 +313,7 @@ function App() {
           formatDuration={formatDuration}
           onPadPointerDown={(id) => {
             const pad = bgPads.find((p) => p.id === id);
-            if (pad?.libraryId) void audioEngine.triggerBackgroundPad(pad);
+            if (pad?.libraryId) void audioEngine.triggerBackgroundPad(pad, bgCrossfadeSec);
           }}
           onFaderChange={(v) => void setLevel('bg', v)}
           onFaderMuteToggle={() => void toggleMute('bg')}
@@ -307,10 +323,15 @@ function App() {
                 playing={bgPlaying}
                 looping={bgLooping}
                 onPlayPause={() => audioEngine.toggleBackgroundPlayPause()}
-                onNext={() => void audioEngine.nextBackgroundPad(bgPads)}
+                onNext={() => void audioEngine.nextBackgroundPad(bgPads, bgCrossfadeSec)}
                 onToggleLoop={() => audioEngine.toggleBackgroundLoop()}
               />
-              <Chip label="CROSSFADE" value="4 sec" />
+              <Chip
+                label="CROSSFADE"
+                value={`${bgCrossfadeSec} sec`}
+                onClick={cycleBgCrossfadeSec}
+                disabled={locked}
+              />
             </>
           }
         />
@@ -368,6 +389,8 @@ function App() {
           pad={editingPad}
           sectionLabel={editingKind === 'bg' ? 'Background' : 'Sound Effects'}
           showModeSelector={editingKind === 'sfx'}
+          defaultMode={defaultSfxMode}
+          defaultAccent={editingKind === 'bg' ? 'sky' : 'coral'}
           library={library.items}
           onClose={closePadEdit}
           onChooseLibraryItem={(item) =>

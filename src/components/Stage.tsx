@@ -64,6 +64,19 @@ export function Stage({ children }: { children: ReactNode }) {
       </div>
       {portrait && (
         <div className="rotate-overlay">
+          <svg
+            className="rotate-overlay__icon"
+            viewBox="0 0 24 24"
+            width="48"
+            height="48"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+          >
+            <rect x="7" y="2" width="10" height="16" rx="1.6" />
+            <path d="M9.5 21.5 A8 8 0 0 0 16 19" strokeLinecap="round" fill="none" />
+            <path d="M16.8 15.8 17 19.3 13.4 19" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </svg>
           <p>Rotate your iPad</p>
         </div>
       )}

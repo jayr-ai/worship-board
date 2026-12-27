@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { PadAssignment } from '../types';
+import type { PadAssignment, TriggerMode } from '../types';
 
 export interface ClipMarker {
   id: string;
@@ -57,6 +57,13 @@ export interface SetData {
   ambientSongFolderId: string | null;
   exclusiveClips: boolean;
   defaultClipFadeOutSec: number;
+  /** Starting Trigger Mode offered when a Sound Effects pad gets its first
+   * sound assigned - cycled from the section footer's MODE chip, same
+   * pattern as defaultClipFadeOutSec. */
+  defaultSfxMode: TriggerMode;
+  /** Crossfade length used when switching Background songs, from the
+   * section footer's CROSSFADE chip. */
+  bgCrossfadeSec: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -163,6 +170,8 @@ function getDB(): Promise<IDBPDatabase<WorshipBoardDB>> {
                 ambientSongFolderId: null,
                 exclusiveClips: true,
                 defaultClipFadeOutSec: 3,
+                defaultSfxMode: 'oneshot',
+                bgCrossfadeSec: 4,
                 createdAt: now,
                 updatedAt: now,
               };

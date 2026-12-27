@@ -317,7 +317,7 @@ export function ClipEditorSheet({
             <div className="clip-editor__error">
               <p>This file couldn't be decoded. It may be an unsupported format or corrupted.</p>
               <button type="button" className="sheet-btn" onClick={() => setSongId(null)}>
-                Choose a Different Song
+                Change Song
               </button>
             </div>
           )}

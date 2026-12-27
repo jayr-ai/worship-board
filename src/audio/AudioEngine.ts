@@ -603,13 +603,13 @@ class AudioEngine {
     }
   }
 
-  async nextBackgroundPad(pads: PadAssignment[]): Promise<void> {
+  async nextBackgroundPad(pads: PadAssignment[], crossfadeSec?: number): Promise<void> {
     const assigned = pads.filter((p) => p.libraryId);
     if (assigned.length === 0) return;
     const currentId = this.background?.playingPadId ?? null;
     const currentIndex = assigned.findIndex((p) => p.id === currentId);
     const next = assigned[(currentIndex + 1) % assigned.length];
-    await this.triggerBackgroundPad(next);
+    await this.triggerBackgroundPad(next, crossfadeSec);
   }
 
   // ---- Global transport ---------------------------------------------------
