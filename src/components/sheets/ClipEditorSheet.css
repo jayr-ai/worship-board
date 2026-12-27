@@ -29,6 +29,22 @@
   justify-content: space-between;
 }
 
+/* Typed start/duration as an alternative to dragging the waveform handles -
+   the handles are hard to grab precisely on a small touchscreen. */
+.clip-editor__manual-row {
+  display: flex;
+  gap: 12px;
+}
+
+.clip-editor__manual-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.clip-editor__manual-field .sheet-field-label {
+  margin-bottom: 4px;
+}
+
 .clip-editor__duration-readout {
   font-size: 16px;
   font-weight: 700;

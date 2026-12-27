@@ -118,6 +118,25 @@ export function ClipEditorSheet({
 
   const secToPx = (sec: number) => sec * zoom;
   const pxToSec = (px: number) => Math.min(durationSec, Math.max(0, px / zoom));
+  const round1 = (sec: number) => Math.round(sec * 10) / 10;
+
+  // Typed start/duration fields - an alternative to dragging the waveform
+  // handles, which is hard to do precisely on a small touchscreen. Moving
+  // the start keeps the current duration (shifts the whole window);
+  // changing the duration keeps the start fixed and moves the end.
+  const handleStartInput = (raw: number) => {
+    if (Number.isNaN(raw)) return;
+    const selectedDur = endSec - startSec;
+    const clampedStart = Math.min(Math.max(0, raw), Math.max(0, durationSec - MIN_CLIP_SEC));
+    setStartSec(clampedStart);
+    setEndSec(Math.min(durationSec, clampedStart + selectedDur));
+  };
+
+  const handleDurationInput = (raw: number) => {
+    if (Number.isNaN(raw)) return;
+    const clampedDur = Math.max(MIN_CLIP_SEC, raw);
+    setEndSec(Math.min(durationSec, startSec + clampedDur));
+  };
 
   const handlePointerDown = (which: 'start' | 'end') => (e: React.PointerEvent) => {
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
@@ -298,6 +317,35 @@ export function ClipEditorSheet({
                     +
                   </button>
                 </div>
+              </div>
+
+              <div className="clip-editor__manual-row">
+                <label className="clip-editor__manual-field">
+                  <span className="sheet-field-label">Start (sec)</span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    className="sheet-text-input"
+                    min={0}
+                    max={round1(Math.max(0, durationSec - MIN_CLIP_SEC))}
+                    step={0.1}
+                    value={round1(startSec)}
+                    onChange={(e) => handleStartInput(e.target.valueAsNumber)}
+                  />
+                </label>
+                <label className="clip-editor__manual-field">
+                  <span className="sheet-field-label">Duration (sec)</span>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    className="sheet-text-input"
+                    min={MIN_CLIP_SEC}
+                    max={round1(durationSec)}
+                    step={0.1}
+                    value={round1(endSec - startSec)}
+                    onChange={(e) => handleDurationInput(e.target.valueAsNumber)}
+                  />
+                </label>
               </div>
 
               <div
