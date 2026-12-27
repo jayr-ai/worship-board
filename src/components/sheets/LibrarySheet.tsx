@@ -10,7 +10,7 @@ interface LibrarySheetProps {
   items: LibraryItem[];
   importErrors: { fileName: string; message: string }[];
   onClose: () => void;
-  onImport: (files: FileList) => Promise<LibraryItem[]>;
+  onImport: (files: File[]) => Promise<LibraryItem[]>;
   onRename: (id: string, label: string) => void;
   onDelete: (id: string) => void;
   onDismissErrors: () => void;
@@ -79,9 +79,14 @@ export function LibrarySheet({
               multiple
               className="pad-edit__hidden-input"
               onChange={async (e) => {
-                const files = e.target.files;
+                // Snapshot to a plain array before clearing .value: the
+                // browser's FileList is a live view of the input, so
+                // resetting .value (to allow re-picking the same file
+                // later) empties this same FileList object in place -
+                // capturing a reference to it isn't enough to preserve it.
+                const files = Array.from(e.target.files ?? []);
                 e.target.value = '';
-                if (!files || files.length === 0) return;
+                if (files.length === 0) return;
                 const imported = await onImport(files);
                 if (selectedFolderId) {
                   for (const item of imported) void moveItemToFolder(item.id, selectedFolderId);
