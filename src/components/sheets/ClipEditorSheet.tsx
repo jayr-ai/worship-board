@@ -47,11 +47,19 @@ export function ClipEditorSheet({
   const [auditioning, setAuditioning] = useState(false);
   const [customDraft, setCustomDraft] = useState<string | null>(null);
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
+  // Free-typed text for the Start/Duration fields, decoupled from the
+  // committed startSec/endSec numbers - lets the field sit empty mid-edit
+  // (e.g. while backspacing to retype) instead of a controlled number input
+  // snapping back to the last committed value on every keystroke.
+  const [startDraft, setStartDraft] = useState('0');
+  const [durationDraft, setDurationDraft] = useState('18');
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<'start' | 'end' | null>(null);
+  const startFieldFocused = useRef(false);
+  const durationFieldFocused = useRef(false);
 
   const folders = useLibraryStore((s) => s.folders);
   const song = library.find((i) => i.id === songId) ?? null;
@@ -119,6 +127,18 @@ export function ClipEditorSheet({
   const secToPx = (sec: number) => sec * zoom;
   const pxToSec = (px: number) => Math.min(durationSec, Math.max(0, px / zoom));
   const round1 = (sec: number) => Math.round(sec * 10) / 10;
+
+  // Keep the typed fields' drafts following the committed values (e.g. when
+  // a waveform handle is dragged instead), but only while the user isn't
+  // actively typing in that field - otherwise this would stomp on a draft
+  // mid-edit (including an intentionally emptied field).
+  useEffect(() => {
+    if (!startFieldFocused.current) setStartDraft(String(round1(startSec)));
+  }, [startSec]);
+
+  useEffect(() => {
+    if (!durationFieldFocused.current) setDurationDraft(String(round1(endSec - startSec)));
+  }, [startSec, endSec]);
 
   // Typed start/duration fields - an alternative to dragging the waveform
   // handles, which is hard to do precisely on a small touchscreen. Moving
@@ -329,8 +349,19 @@ export function ClipEditorSheet({
                     min={0}
                     max={round1(Math.max(0, durationSec - MIN_CLIP_SEC))}
                     step={0.1}
-                    value={round1(startSec)}
-                    onChange={(e) => handleStartInput(e.target.valueAsNumber)}
+                    value={startDraft}
+                    onFocus={() => {
+                      startFieldFocused.current = true;
+                    }}
+                    onBlur={() => {
+                      startFieldFocused.current = false;
+                      setStartDraft(String(round1(startSec)));
+                    }}
+                    onChange={(e) => {
+                      setStartDraft(e.target.value);
+                      const parsed = e.target.valueAsNumber;
+                      if (!Number.isNaN(parsed)) handleStartInput(parsed);
+                    }}
                   />
                 </label>
                 <label className="clip-editor__manual-field">
@@ -342,8 +373,19 @@ export function ClipEditorSheet({
                     min={MIN_CLIP_SEC}
                     max={round1(durationSec)}
                     step={0.1}
-                    value={round1(endSec - startSec)}
-                    onChange={(e) => handleDurationInput(e.target.valueAsNumber)}
+                    value={durationDraft}
+                    onFocus={() => {
+                      durationFieldFocused.current = true;
+                    }}
+                    onBlur={() => {
+                      durationFieldFocused.current = false;
+                      setDurationDraft(String(round1(endSec - startSec)));
+                    }}
+                    onChange={(e) => {
+                      setDurationDraft(e.target.value);
+                      const parsed = e.target.valueAsNumber;
+                      if (!Number.isNaN(parsed)) handleDurationInput(parsed);
+                    }}
                   />
                 </label>
               </div>
