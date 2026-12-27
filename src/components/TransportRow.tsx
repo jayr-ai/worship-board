@@ -22,7 +22,7 @@ export function TransportRow({
       </button>
       <button type="button" className="transport__btn" onClick={onNext} aria-label="Next">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-          <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+          <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
         </svg>
       </button>
       <button

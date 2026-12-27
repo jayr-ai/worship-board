@@ -327,7 +327,7 @@ export function AmbientPlayer({
             </button>
             <button type="button" className="ambientplayer__icon-btn" onClick={onPrevious} disabled={locked} aria-label="Previous">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                <path d="M16 6h2v12h-2zM14.5 6L6 12l8.5 6z" />
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
               </svg>
             </button>
             <button
@@ -347,7 +347,7 @@ export function AmbientPlayer({
             </button>
             <button type="button" className="ambientplayer__icon-btn" onClick={onNext} disabled={locked} aria-label="Next">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
               </svg>
             </button>
             <button

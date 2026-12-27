@@ -18,8 +18,12 @@ import { useToastStore } from '../store/useToastStore';
 
 const FADE_ALL_SEC = 3;
 const STOP_ALL_MS = 80;
-const EXCLUSIVE_CLIP_FADE_SEC = 0.8;
 const RAMP_MS = 8;
+// Tapping a second Song Clips pad while Exclusive is on should cut the
+// first clip right away, not crossfade it out over most of a second -
+// RAMP_MS is already the app's "instant but click-free" ramp length,
+// used below for the same reason.
+const EXCLUSIVE_CLIP_FADE_SEC = RAMP_MS / 1000;
 const AUTO_DUCK_AMOUNT_DB = -6;
 const AUTO_DUCK_ATTACK_SEC = 0.04;
 const AUTO_DUCK_RELEASE_SEC = 0.7;
