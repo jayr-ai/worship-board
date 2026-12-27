@@ -2,18 +2,42 @@
 // full decoded song. The full decode is a short-lived intermediate step.
 import { useLibraryStore } from '../store/useLibraryStore';
 
+// Decoding a full song (decodeAudioData) is the slow part - noticeably so on
+// iPad Safari for a multi-minute song. It's cached by libraryId (as a
+// Promise, so two pads that reference the same song and get tapped moments
+// apart share one decode instead of each starting their own), separately
+// from the per-pad trimmed buffer below, so every pad built on the same
+// song only pays that cost once per session.
+const fullBufferCache = new Map<string, Promise<AudioBuffer | null>>();
+
 export async function decodeLibraryItem(
   ctx: AudioContext,
   libraryId: string,
 ): Promise<AudioBuffer | null> {
-  const item = useLibraryStore.getState().items.find((i) => i.id === libraryId);
-  if (!item) return null;
-  const arrayBuffer = await item.blob.arrayBuffer();
-  try {
-    return await ctx.decodeAudioData(arrayBuffer);
-  } catch {
-    return null;
-  }
+  const cached = fullBufferCache.get(libraryId);
+  if (cached) return cached;
+
+  const promise = (async () => {
+    const item = useLibraryStore.getState().items.find((i) => i.id === libraryId);
+    if (!item) return null;
+    const arrayBuffer = await item.blob.arrayBuffer();
+    try {
+      return await ctx.decodeAudioData(arrayBuffer);
+    } catch {
+      return null;
+    }
+  })();
+  fullBufferCache.set(libraryId, promise);
+  const result = await promise;
+  if (!result) fullBufferCache.delete(libraryId);
+  return result;
+}
+
+/** Kicks off (and caches) the full decode for a song ahead of time, so the
+ * first real tap of a pad built on it doesn't have to wait for it - used to
+ * prewarm every Song Clips pad's song as soon as the audio engine starts. */
+export function prewarmLibraryItem(ctx: AudioContext, libraryId: string): void {
+  void decodeLibraryItem(ctx, libraryId);
 }
 
 export function extractTrimmedBuffer(

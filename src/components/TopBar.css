@@ -104,6 +104,14 @@
   border-color: var(--coral-a);
 }
 
+/* Brief positive confirmation after FADE ALL/STOP ALL is tapped - a plain
+   tap on a dark pill otherwise gives no feedback that it registered. */
+.topbar__btn--confirm {
+  background: var(--mint-a);
+  color: #0b1530;
+  border-color: var(--mint-a);
+}
+
 /* Visual gap between the three toggles (AUTO-DUCK/LOCK/PULSE) and the two
    one-shot actions (FADE ALL/STOP ALL) that follow them, so the switch in
    button "kind" partway through the row reads as a group boundary rather

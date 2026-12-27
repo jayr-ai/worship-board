@@ -1,4 +1,7 @@
+import { useRef, useState } from 'react';
 import './TopBar.css';
+
+const CONFIRM_MS = 900;
 
 interface TopBarProps {
   setName: string;
@@ -35,6 +38,16 @@ export function TopBar({
   onOpenLibrary,
   onOpenSettings,
 }: TopBarProps) {
+  const [confirming, setConfirming] = useState<'fade' | 'stop' | null>(null);
+  const confirmTimer = useRef<number | null>(null);
+
+  const confirmClick = (which: 'fade' | 'stop', action: () => void) => {
+    action();
+    if (confirmTimer.current != null) window.clearTimeout(confirmTimer.current);
+    setConfirming(which);
+    confirmTimer.current = window.setTimeout(() => setConfirming(null), CONFIRM_MS);
+  };
+
   return (
     <div className={`topbar ${locked ? 'topbar--locked' : ''}`}>
       <div className="topbar__left">
@@ -82,11 +95,19 @@ export function TopBar({
           PULSE
         </button>
         <div className="topbar__action-group">
-          <button type="button" className="topbar__btn" onClick={onFadeAll}>
-            FADE ALL
+          <button
+            type="button"
+            className={`topbar__btn ${confirming === 'fade' ? 'topbar__btn--confirm' : ''}`}
+            onClick={() => confirmClick('fade', onFadeAll)}
+          >
+            {confirming === 'fade' ? '✓ FADING' : 'FADE ALL'}
           </button>
-          <button type="button" className="topbar__btn topbar__btn--stop" onClick={onStopAll}>
-            STOP ALL
+          <button
+            type="button"
+            className={`topbar__btn topbar__btn--stop ${confirming === 'stop' ? 'topbar__btn--confirm' : ''}`}
+            onClick={() => confirmClick('stop', onStopAll)}
+          >
+            {confirming === 'stop' ? '✓ STOPPED' : 'STOP ALL'}
           </button>
         </div>
 

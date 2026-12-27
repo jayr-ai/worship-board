@@ -10,7 +10,7 @@ import { BackgroundEngine } from './BackgroundEngine';
 import { shuffleIds } from './shuffle';
 import { useLibraryStore } from '../store/useLibraryStore';
 import { useSetStore } from '../store/useSetStore';
-import { decodeLibraryItem, getTrimmedClipBuffer } from './clipBuffers';
+import { decodeLibraryItem, getTrimmedClipBuffer, prewarmLibraryItem } from './clipBuffers';
 import { computePeaks } from './peaks';
 import { computeFadeSchedule } from './envelope';
 import { glowEngine } from './glowEngine';
@@ -58,6 +58,10 @@ class AudioEngine {
   private buses!: Record<SectionId, Bus>;
   private sfxVoices = new Map<string, ActiveSfxVoice>();
   private clipVoices = new Map<string, ActiveClipVoice>();
+  /** Bumped on every new Song Clips tap; lets a tap that's still decoding
+   * when Exclusive mode cuts it short notice it's been superseded instead
+   * of starting to play after the pad that cut it off already has. */
+  private clipTriggerSeq = 0;
   private auditionVoice: { source: AudioBufferSourceNode; envelope: GainNode } | null = null;
   private silentAudio: HTMLAudioElement | null = null;
   private wakeLock = new WakeLockManager();
@@ -89,8 +93,10 @@ class AudioEngine {
       this.ctx = ctx;
       this.buildGraph(ctx);
       this.applyCurrentLevels(true);
+      this.prewarmSongClips();
       useSetStore.subscribe(() => {
         this.applyCurrentLevels(false);
+        this.prewarmSongClips();
       });
 
       this.silentAudio = createSilentAudioElement();
@@ -288,6 +294,20 @@ class AudioEngine {
     return { peaks, durationSec: buffer.duration };
   }
 
+  /** Decoding a song is the slow part of playing a Song Clips pad - kicked
+   * off here ahead of time (right after the context exists, and again
+   * whenever the current Set's pads change) so it's usually already done
+   * by the first real tap instead of delaying it. */
+  private prewarmSongClips(): void {
+    if (!this.ctx) return;
+    const { clipsBankA, clipsBankB } = useSetStore.getState().current;
+    const ids = new Set<string>();
+    for (const pad of [...clipsBankA, ...clipsBankB]) {
+      if (pad.libraryId) ids.add(pad.libraryId);
+    }
+    for (const id of ids) prewarmLibraryItem(this.ctx, id);
+  }
+
   async triggerClipDown(pad: PadAssignment): Promise<void> {
     if (!pad.libraryId || pad.startSec == null || pad.endSec == null) return;
     await this.ensureStarted();
@@ -299,15 +319,24 @@ class AudioEngine {
       return;
     }
 
-    if (useSetStore.getState().current.exclusiveClips) {
+    const exclusive = useSetStore.getState().current.exclusiveClips;
+    if (exclusive) {
       for (const otherId of [...this.clipVoices.keys()]) {
         this.stopClipVoice(otherId, EXCLUSIVE_CLIP_FADE_SEC);
       }
     }
+    const mySeq = ++this.clipTriggerSeq;
 
     const buffer = await getTrimmedClipBuffer(ctx, pad.libraryId, pad.startSec, pad.endSec);
     if (!buffer) {
       useToastStore.getState().push(`Couldn't play "${pad.label ?? 'this clip'}" — the source file may be missing or corrupted.`);
+      return;
+    }
+
+    if (exclusive && mySeq !== this.clipTriggerSeq) {
+      // A newer clip tap landed while this one was still decoding - with
+      // Exclusive on, that tap should win outright rather than this one
+      // starting to play alongside or after it.
       return;
     }
 
